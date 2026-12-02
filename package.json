@@ -1,0 +1,10 @@
+{
+  "name": "cinehub-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CINEHUB — Exclusive Meeting Experience. Front-end em HTML, CSS e JavaScript puro para a API WorkHub.",
+  "scripts": {
+    "start": "npx --yes serve -l 5500 .",
+    "dev": "npx --yes serve -l 5500 ."
+  }
+}

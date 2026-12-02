@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#000000" />
+  <title>Painel administrativo — CINEHUB</title>
+  <meta name="description" content="Painel administrativo CINEHUB: indicadores, reservas, unidades, salas, clientes e relatórios." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu administrativo">
+      <div id="sidebar-logo"></div>
+      <nav class="side-nav" id="side-nav">
+        <span class="side-label">Gestão</span>
+        <a href="#dashboard" data-section="dashboard"><span data-icon="grid"></span>Visão geral</a>
+        <a href="#reservas" data-section="reservas"><span data-icon="ticket"></span>Reservas<span class="count" id="count-reservas">—</span></a>
+        <span class="side-label">Cadastros</span>
+        <a href="#unidades" data-section="unidades"><span data-icon="building"></span>Unidades<span class="count" id="count-unidades">—</span></a>
+        <a href="#salas" data-section="salas"><span data-icon="door"></span>Salas<span class="count" id="count-salas">—</span></a>
+        <a href="#clientes" data-section="clientes"><span data-icon="users"></span>Clientes<span class="count" id="count-clientes">—</span></a>
+        <span class="side-label">Análise</span>
+        <a href="#relatorios" data-section="relatorios"><span data-icon="chart"></span>Relatórios</a>
+        <a href="index.html"><span data-icon="home"></span>Voltar ao site</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="mode-pill"></div>
+        <p>Dados exibidos pela camada de API. Altere o modo em <code>js/config.js</code>.</p>
+        <button class="btn btn-ghost btn-xs" id="reset-demo" type="button">Restaurar demonstração</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false"></button>
+          <div><span class="eyebrow hide-sm">Painel administrativo</span><h1 id="page-title">Visão geral</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm hide-sm" id="refresh" type="button"><span data-icon="refresh"></span>Atualizar</button>
+          <a class="btn btn-primary btn-sm" href="reservar.html"><span data-icon="plus"></span>Nova reserva</a>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- DASHBOARD -->
+        <section class="admin-section" id="sec-dashboard" aria-label="Visão geral">
+          <div class="filter-bar">
+            <div class="field grow"><span class="label">Período</span>
+              <div class="chips" id="period-chips">
+                <button class="chip" data-days="7" type="button">7 dias</button>
+                <button class="chip" data-days="30" type="button" aria-pressed="true">30 dias</button>
+                <button class="chip" data-days="90" type="button">90 dias</button>
+                <button class="chip" data-days="month" type="button">Este mês</button>
+                <button class="chip" data-days="next14" type="button">Próximos 14 dias</button>
+              </div>
+            </div>
+            <div class="field"><label for="dash-inicio">De</label><input type="date" class="input" id="dash-inicio" /></div>
+            <div class="field"><label for="dash-fim">Até</label><input type="date" class="input" id="dash-fim" /></div>
+            <button class="btn btn-primary btn-sm" id="dash-apply" type="button">Aplicar</button>
+          </div>
+
+          <div class="kpi-grid" id="kpis"></div>
+          <div class="kpi-mini" id="kpis-status"></div>
+
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Utilização das salas</h2><p>Reservas ativas por sala no período</p></div></div>
+              <div class="bar-chart" id="chart-salas"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Situação das reservas</h2><p>Distribuição por status</p></div></div>
+              <div class="donut-wrap" id="chart-status"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><div><h2>Reservas por dia</h2><p>Evolução diária no período selecionado</p></div></div>
+            <div id="chart-trend"></div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><div><h2>Indicadores de ocupação</h2><p>Horas reservadas sobre horas de funcionamento (08h–22h)</p></div></div>
+            <div class="occ-list" id="occupancy"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Próximas reservas</h2><p>Sessões agendadas mais próximas</p></div><a class="btn btn-ghost btn-sm" href="#reservas">Ver todas</a></div>
+            <div id="upcoming"></div>
+          </div>
+        </section>
+
+        <!-- RESERVAS -->
+        <section class="admin-section" id="sec-reservas" aria-label="Reservas">
+          <div class="filter-bar">
+            <div class="field grow"><label for="f-busca">Buscar</label><input class="input" id="f-busca" placeholder="Código, cliente ou sala" type="search" /></div>
+            <div class="field"><label for="f-status">Status</label>
+              <select class="select" id="f-status"><option value="">Todos</option><option value="AGENDADA">Agendada</option><option value="REALIZADA">Realizada</option><option value="CANCELADA">Cancelada</option></select></div>
+            <div class="field"><label for="f-sala">Sala</label><select class="select" id="f-sala"><option value="">Todas</option></select></div>
+            <div class="field"><label for="f-inicio">De</label><input type="date" class="input" id="f-inicio" /></div>
+            <div class="field"><label for="f-fim">Até</label><input type="date" class="input" id="f-fim" /></div>
+          </div>
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><div><h2>Consultar reserva por ID</h2><p>GET /reservas/{id}</p></div>
+              <form class="search-inline" id="form-busca-id"><label for="busca-id" class="sr-only">ID da reserva</label><input class="input" id="busca-id" type="number" min="1" placeholder="Ex.: 12" required style="width:140px" /><button class="btn btn-primary btn-sm" type="submit">Consultar</button></form>
+            </div>
+          </div>
+          <div id="reservas-table"></div>
+        </section>
+
+        <!-- UNIDADES -->
+        <section class="admin-section" id="sec-unidades" aria-label="Unidades">
+          <div class="crud-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Nova unidade</h2><p>POST /unidades</p></div></div>
+              <form class="crud-form" id="form-unidade" novalidate>
+                <div class="field"><label for="u-nome">Nome</label><input class="input" id="u-nome" name="nome" required placeholder="CINEHUB Jardins" /><span class="field-error"></span></div>
+                <div class="field"><label for="u-endereco">Endereço</label><input class="input" id="u-endereco" name="endereco" required placeholder="Rua Oscar Freire, 900" /><span class="field-error"></span></div>
+                <div class="field"><label for="u-cidade">Cidade</label><input class="input" id="u-cidade" name="cidade" required placeholder="São Paulo — SP" /><span class="field-error"></span></div>
+                <button class="btn btn-primary" type="submit">Cadastrar unidade</button>
+              </form>
+            </div>
+            <div class="panel"><div class="panel-head"><div><h2>Unidades cadastradas</h2></div></div><div id="unidades-list"></div></div>
+          </div>
+        </section>
+
+        <!-- SALAS -->
+        <section class="admin-section" id="sec-salas" aria-label="Salas">
+          <div class="crud-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Nova sala</h2><p>POST /salas</p></div></div>
+              <form class="crud-form" id="form-sala" novalidate>
+                <div class="field"><label for="s-unidade">Unidade</label><select class="select" id="s-unidade" name="unidade_id" required></select><span class="field-error"></span></div>
+                <div class="field"><label for="s-nome">Nome da sala</label><input class="input" id="s-nome" name="nome" required placeholder="Sala Veneza" /><span class="field-error"></span></div>
+                <div class="field"><label for="s-cap">Capacidade máxima</label><input class="input" id="s-cap" name="capacidade" type="number" min="1" required placeholder="10" /><span class="field-error"></span></div>
+                <div class="field"><label for="s-situacao">Situação</label><select class="select" id="s-situacao" name="situacao"><option value="DISPONIVEL">Disponível</option><option value="INDISPONIVEL">Temporariamente indisponível</option></select></div>
+                <button class="btn btn-primary" type="submit">Cadastrar sala</button>
+              </form>
+            </div>
+            <div class="panel"><div class="panel-head"><div><h2>Salas cadastradas</h2></div></div><div id="salas-table"></div></div>
+          </div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section class="admin-section" id="sec-clientes" aria-label="Clientes">
+          <div class="crud-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Novo cliente</h2><p>POST /clientes</p></div></div>
+              <form class="crud-form" id="form-cliente" novalidate>
+                <div class="field"><label for="c-nome">Nome completo</label><input class="input" id="c-nome" name="nome" required autocomplete="name" /><span class="field-error"></span></div>
+                <div class="field"><label for="c-email">E-mail</label><input class="input" id="c-email" name="email" type="email" required autocomplete="email" /><span class="field-error"></span></div>
+                <div class="field"><label for="c-tel">Telefone</label><input class="input" id="c-tel" name="telefone" autocomplete="tel" placeholder="(11) 90000-0000" /></div>
+                <div class="field"><label for="c-doc">CPF / CNPJ</label><input class="input" id="c-doc" name="documento" /></div>
+                <button class="btn btn-primary" type="submit">Cadastrar cliente</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Clientes cadastrados</h2></div><label for="c-busca" class="sr-only">Buscar cliente</label><input class="input" id="c-busca" type="search" placeholder="Buscar cliente" style="max-width:240px" /></div>
+              <div id="clientes-table"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section class="admin-section" id="sec-relatorios" aria-label="Relatórios">
+          <div class="filter-bar">
+            <div class="field"><label for="r-inicio">De</label><input type="date" class="input" id="r-inicio" /></div>
+            <div class="field"><label for="r-fim">Até</label><input type="date" class="input" id="r-fim" /></div>
+            <button class="btn btn-primary btn-sm" id="r-apply" type="button">Gerar relatório</button>
+            <button class="btn btn-ghost btn-sm" id="r-export" type="button"><span data-icon="download"></span>Exportar CSV</button>
+          </div>
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><div><h2>Reservas por sala</h2><p>GET /relatorios/reservas</p></div></div>
+            <div id="relatorio-table"></div>
+          </div>
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Salas disponíveis</h2><p>GET /salas/disponiveis</p></div></div>
+              <form class="form-grid" id="form-disp" novalidate>
+                <div class="field"><label for="d-data">Data</label><input type="date" class="input" id="d-data" required /></div>
+                <div class="field"><label for="d-part">Participantes</label><input type="number" class="input" id="d-part" min="1" value="1" /></div>
+                <div class="field"><label for="d-ini">Início</label><input type="time" class="input" id="d-ini" value="14:00" step="1800" required /></div>
+                <div class="field"><label for="d-fim">Término</label><input type="time" class="input" id="d-fim" value="16:00" step="1800" required /></div>
+                <div class="full"><button class="btn btn-primary btn-sm" type="submit">Consultar disponibilidade</button></div>
+              </form>
+              <div class="tool-results" id="disp-results"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Agenda da sala</h2><p>GET /salas/{id}/reservas</p></div></div>
+              <form class="form-grid" id="form-agenda" novalidate>
+                <div class="field full"><label for="a-sala">Sala</label><select class="select" id="a-sala" required></select></div>
+                <div class="field"><label for="a-inicio">De</label><input type="date" class="input" id="a-inicio" required /></div>
+                <div class="field"><label for="a-fim">Até</label><input type="date" class="input" id="a-fim" required /></div>
+                <div class="full"><button class="btn btn-primary btn-sm" type="submit">Consultar agenda</button></div>
+              </form>
+              <div class="tool-results" id="agenda-results"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

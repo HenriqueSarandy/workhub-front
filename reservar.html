@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#000000" />
+  <title>Reservar sala — CINEHUB</title>
+  <meta name="description" content="Escolha unidade, sala, data e horário e reserve sua sala de reunião exclusiva CINEHUB." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#conteudo" class="sr-only">Pular para o conteúdo</a>
+  <header id="site-header"></header>
+
+  <main id="conteudo">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Bilheteria</span>
+        <h1>Reserve sua <em>experiência</em></h1>
+        <p>Escolha a unidade, a sala e o melhor horário da sessão. A disponibilidade é atualizada em tempo real.</p>
+        <ol class="progress-steps" id="progress" aria-label="Etapas da reserva">
+          <li data-step="1"><span class="n">1</span>Unidade</li>
+          <li data-step="2"><span class="n">2</span>Sala</li>
+          <li data-step="3"><span class="n">3</span>Data e horário</li>
+          <li data-step="4"><span class="n">4</span>Detalhes</li>
+          <li data-step="5"><span class="n">5</span>Confirmação</li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="container booking-layout">
+      <div>
+        <section class="booking-step active" id="step-unidade" aria-labelledby="h-unidade">
+          <div class="step-head"><h2 id="h-unidade"><span class="num">01</span>Unidade</h2><span class="muted">Onde será sua reunião?</span></div>
+          <div class="choice-grid" id="unidades-list"><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div></div>
+        </section>
+
+        <section class="booking-step locked" id="step-sala" aria-labelledby="h-sala">
+          <div class="step-head"><h2 id="h-sala"><span class="num">02</span>Sala</h2><span class="muted" id="salas-count">Selecione uma unidade</span></div>
+          <div class="room-choice-grid" id="salas-list"></div>
+        </section>
+
+        <section class="booking-step locked" id="step-horario" aria-labelledby="h-horario">
+          <div class="step-head"><h2 id="h-horario"><span class="num">03</span>Data e horário</h2><span class="muted">Clique no horário inicial e depois no final</span></div>
+          <div class="date-time-grid">
+            <div class="calendar" id="calendar" aria-label="Calendário"></div>
+            <div>
+              <div class="slots-head">
+                <h3 id="slots-title">Horários</h3>
+                <span class="realtime" id="realtime" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="realtime-text">Tempo real</span></span>
+              </div>
+              <ul class="legend">
+                <li><i class="l-ok"></i>Disponível</li>
+                <li><i class="l-busy"></i>Ocupado</li>
+                <li><i class="l-sel"></i>Selecionado</li>
+                <li><i class="l-off"></i>Indisponível</li>
+              </ul>
+              <div class="slots-grid" id="slots" role="group" aria-label="Grade de horários"></div>
+              <div class="time-selects">
+                <div class="field"><label for="sel-inicio">Horário inicial</label><select class="select" id="sel-inicio"></select></div>
+                <div class="field"><label for="sel-fim">Horário final</label><select class="select" id="sel-fim"></select></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="booking-step locked" id="step-detalhes" aria-labelledby="h-detalhes">
+          <div class="step-head"><h2 id="h-detalhes"><span class="num">04</span>Detalhes</h2><span class="muted">Participantes e cliente responsável</span></div>
+          <div class="details-grid">
+            <div class="field">
+              <label for="participantes">Participantes</label>
+              <div class="stepper">
+                <button type="button" id="part-minus" aria-label="Diminuir participantes">−</button>
+                <input type="number" id="participantes" min="1" value="1" inputmode="numeric" aria-describedby="cap-hint" />
+                <button type="button" id="part-plus" aria-label="Aumentar participantes">+</button>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><span id="cap-bar" style="width:0"></span></div>
+              <span class="field-hint" id="cap-hint">Selecione uma sala</span>
+            </div>
+            <div class="field">
+              <label for="cliente">Cliente cadastrado</label>
+              <select class="select" id="cliente"><option value="">Carregando clientes...</option></select>
+              <span class="field-hint">Não encontrou? <button type="button" class="inline-link" id="novo-cliente">Cadastrar novo cliente</button></span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="summary" aria-labelledby="summary-title">
+        <div class="summary-top">
+          <img id="summary-img" src="assets/img/hero.png" alt="" />
+          <div class="summary-title"><span class="eyebrow">Seu ingresso</span><h3 id="summary-title">Resumo da reserva</h3></div>
+        </div>
+        <div class="summary-body">
+          <ul class="summary-list" id="summary-list"></ul>
+          <div class="summary-alert" id="summary-alert" role="alert"></div>
+        </div>
+        <div class="summary-foot">
+          <button class="btn btn-primary" id="confirmar" disabled>Confirmar reserva</button>
+          <small>A validação definitiva de conflitos e capacidade é feita pelo servidor.</small>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/reservar.js"></script>
+</body>
+</html>
