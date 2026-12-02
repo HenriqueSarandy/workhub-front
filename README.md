@@ -50,6 +50,10 @@ assets/img/        Imagens das salas e do banner
 Os dados simulados ficam **isolados** em `mock-data.js` e `mock-api.js`. As telas só chamam
 `window.CinehubAPI` (`js/api.js`).
 
+**API pronta para uso:** o repositório [workhub-api](https://github.com/HenriqueSarandy/workhub-api)
+(FastAPI + SQLite) implementa este contrato e passa nos 20 cenários de `testes.html?api=real`.
+O README dele explica a instalação no Windows e a lista de endpoints.
+
 1. Em `js/config.js`, ajuste `API_BASE_URL` (padrão: `http://localhost:8000`).
 2. Defina `USE_MOCK: false` **ou** abra qualquer página com `?api=real` (use `?api=mock` para voltar).
 3. Se os nomes dos campos JSON da API forem outros, ajuste só os normalizadores em `js/api.js`.
