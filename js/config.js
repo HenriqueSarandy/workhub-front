@@ -2,8 +2,9 @@
  * CINEHUB — Configuração global do front-end.
  *
  * USE_MOCK = true  -> usa o servidor simulado (js/mock-api.js) com dados de demonstração.
- * USE_MOCK = false -> envia requisições HTTP reais para API_BASE_URL (API WorkHub em Python + SQLite).
+ * USE_MOCK = false -> envia requisições HTTP reais para API_BASE_URL (API WorkHub em Python + PostgreSQL, publicada no Render).
  *
+ * Padrão: API real. Para testar com a API local, troque API_BASE_URL por http://localhost:8000.
  * Também é possível alternar sem editar o arquivo, pela URL:
  *   ?api=real  -> força a API real   |   ?api=mock -> força o modo demonstração
  * A escolha fica salva no navegador até ser alterada novamente.
@@ -17,8 +18,8 @@
   const savedMode = localStorage.getItem('cinehub_api_mode');
 
   window.CINEHUB_CONFIG = {
-    API_BASE_URL: 'http://localhost:8000',
-    USE_MOCK: savedMode ? savedMode === 'mock' : true,
+    API_BASE_URL: 'https://workhub-api-ihkj.onrender.com',
+    USE_MOCK: savedMode ? savedMode === 'mock' : false,
     REQUEST_TIMEOUT_MS: 10000,
     MOCK_LATENCY_MS: 280,
 
